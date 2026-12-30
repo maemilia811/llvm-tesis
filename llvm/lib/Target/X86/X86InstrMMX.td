@@ -154,6 +154,16 @@ let SchedRW = [WriteEMMS],
 def MMX_EMMS  : MMXI<0x77, RawFrm, (outs), (ins), "emms", [(int_x86_mmx_emms)]>;
 
 //===----------------------------------------------------------------------===//
+// MMX DFENCE Instruction
+//===----------------------------------------------------------------------===//
+
+let SchedRW = [WriteDfence], hasSideEffects = 1,
+    Predicates = [HasMMX, HasDfence] in
+def MMX_DFENCE : MMXI<0x04, MRMSrcReg, (outs VR64:$dst), (ins VR64:$src),
+                      "dfence\t{$src, $dst|$dst, $src}",
+                      [(set VR64:$dst, (int_x86_mmx_dfence VR64:$src))]>;
+
+//===----------------------------------------------------------------------===//
 // MMX Scalar Instructions
 //===----------------------------------------------------------------------===//
 
