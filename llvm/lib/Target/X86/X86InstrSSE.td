@@ -3287,7 +3287,7 @@ let SchedRW = [WriteDfence] in {
                 (ins GR64:$src),
                  "dfence\t$src, $dst",
                   [(set GR64:$dst, (int_x86_sse_dfence_64 GR64:$src))]>,
-                TB,REX_W, Requires<[HasDfence]>{
+                TB, PS, REX_W, Requires<[HasDfence]>{
   let hasSideEffects = 1;
   let mayStore = 1;
   let hasNoSchedulingInfo = 0;
