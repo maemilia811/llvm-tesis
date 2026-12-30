@@ -3268,6 +3268,12 @@ def : Pat<(X86MFence), (MFENCE)>;
 //===----------------------------------------------------------------------===//
 // SSE 1 & 2 - Prefetch and memory Dfence 
 //===----------------------------------------------------------------------===//
+let SchedRW = [WriteFence], hasSideEffects = 1, mayStore = 1 in {
+  def DFENCE8 : I<0x25, MRMSrcReg, (outs GR8:$dst), (ins GR8:$src),
+                  "dfence\t{$src, $dst|$dst, $src}", []>,
+                  TB, Requires<[HasDfence]>;
+}
+
 
 let SchedRW = [WriteDfence] in {
   def DFENCE : I<0x0C, MRMSrcReg,
