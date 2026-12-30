@@ -3268,26 +3268,15 @@ def : Pat<(X86MFence), (MFENCE)>;
 //===----------------------------------------------------------------------===//
 // SSE 1 & 2 - Prefetch and memory Dfence 
 //===----------------------------------------------------------------------===//
-let SchedRW = [WriteFence], hasSideEffects = 1, mayStore = 1 in {
-  def DFENCE8 : I<0x25, MRMSrcReg, (outs GR8:$dst), (ins GR8:$src),
+let SchedRW = [WriteDfence], hasSideEffects = 1, mayStore = 1 in {
+  def DFENCE8 : I<0x0C, MRMSrcReg, (outs GR8:$dst), (ins GR8:$src),
                   "dfence\t{$src, $dst|$dst, $src}", []>,
-                  TB, Requires<[HasDfence]>;
-}
+                  TB, XS, Requires<[HasDfence]>;   // XS = F3 prefix
 
-
-let SchedRW = [WriteDfence] in {
-  def DFENCE : I<0x0C, MRMSrcReg,
-               (outs GR32:$dst),
-                (ins GR32:$src),
-                 "dfence\t$src, $dst",
-                  [(set GR32:$dst, (int_x86_sse_dfence GR32:$src))]>,
-                TB, Requires<[HasDfence]>{
-  let hasSideEffects = 1;
-  let mayStore = 1;
-  let hasNoSchedulingInfo = 0;
-  let isCodeGenOnly = 0;
-  let isPseudo = 0;
-  }
+  def DFENCE : I<0x0C, MRMSrcReg, (outs GR32:$dst), (ins GR32:$src),
+                 "dfence\t{$src, $dst|$dst, $src}",
+                 [(set GR32:$dst, (int_x86_sse_dfence GR32:$src))]>,
+                 TB, PS, Requires<[HasDfence]>;    // PS = no prefix
 }
 
 def : Pat<(X86Dfence GR32:$src), (DFENCE GR32:$src)>;
